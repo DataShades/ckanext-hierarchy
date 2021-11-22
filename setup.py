@@ -20,6 +20,7 @@ setup(
     version="1.0.0",
     description="""CKAN Organization hierarchy - templates and configuration""",
     long_description=long_description,
+    long_description_content_type="text/markdown",
     # The project's main homepage.
     url="https://github.com/davidread/ckanext-hierarchy",
     # Author details
