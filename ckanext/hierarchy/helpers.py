@@ -111,6 +111,8 @@ def get_allowable_parent_groups(group_id=None):
 
 
 def hierarchy_enable_tree_search():
+    if not tk.request:
+        return False
     endpoint = ".".join(tk.get_endpoint())
     supported_endpoints = tk.aslist(
         tk.config.get(
