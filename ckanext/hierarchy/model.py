@@ -3,8 +3,6 @@ from __future__ import annotations
 from bisect import bisect_right
 from typing import Any
 
-from ckan import model
-
 
 class GroupTreeNode(dict):
     """Represents a group in a tree, used when rendering the tree.
@@ -32,11 +30,3 @@ class GroupTreeNode(dict):
     def highlight(self) -> None:
         """Flag this group to indicate it should be shown highlighted when rendered."""
         self["highlighted"] = True
-
-
-def group_dictize(group: model.Group) -> dict[str, Any]:
-    """Convert a Group object into a dict suitable for GroupTreeNode.
-
-    Much simpler and quicker to do this than run than the full package_show.
-    """
-    return {"id": group.id, "name": group.name, "title": group.title, "type": group.type}

@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-import logging
-
 import ckan.plugins as p
 from ckan import logic, model
 from ckan.types import Context, DataDict
 
 from ckanext.hierarchy.model import GroupTreeNode
 
-log = logging.getLogger(__name__)
 _get_or_bust = logic.get_or_bust
 
 

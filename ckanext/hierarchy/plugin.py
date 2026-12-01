@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 import os
 from typing import Any
 
@@ -14,34 +13,8 @@ from ckan.types import Context, DataDict
 from ckanext.hierarchy import helpers
 from ckanext.hierarchy.logic import action
 
-log = logging.getLogger(__name__)
 tk = p.toolkit
 g = p.toolkit.g
-
-# This plugin is designed to work only these versions of CKAN
-p.toolkit.check_ckan_version(min_version="2.0")
-
-
-def custom_convert_from_extras(
-    key: tuple[Any, ...], data: dict[tuple[Any, ...], Any], errors: dict[tuple[Any, ...], Any], context: Context
-) -> None:
-    """Converts values from extras, tailored for groups."""
-    # Set to empty string to remove Missing objects
-    data[key] = ""
-
-    to_remove = []
-    for data_key in list(data.keys()):
-        if data_key[0] == "extras":
-            data_value = data[data_key]
-            if "key" in data_value and data_value["key"] == key[-1]:
-                data[key] = data_value["value"]
-                to_remove.append(data_key)
-                break
-    else:
-        return
-
-    for remove_key in to_remove:
-        del data[remove_key]
 
 
 class HierarchyDisplay(p.SingletonPlugin):
@@ -87,15 +60,11 @@ class HierarchyDisplay(p.SingletonPlugin):
 
         This is achieved by modifying the search options before they go to SOLR.
         """
-        # Check if we're called from the organization controller, as detected
-        # by g being registered for this thread, and the existence of g.fields
-        # values
-
+        # Only searches from the organization/group page set g.fields
         try:
-            if not isinstance(g.fields, list) and not hasattr(g, "fields"):
+            if not hasattr(g, "fields"):
                 return search_params
-        except (TypeError, AttributeError, RuntimeError):
-            # it's non-organization controller or CLI call
+        except RuntimeError:
             return search_params
 
         controller = tk.get_endpoint()[0]
@@ -147,8 +116,6 @@ class HierarchyDisplay(p.SingletonPlugin):
             g.fields_grouped.pop("include_children", None)
 
         return search_params
-
-    before_search = before_dataset_search
 
 
 class HierarchyForm(p.SingletonPlugin, DefaultOrganizationForm):
