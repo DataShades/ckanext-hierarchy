@@ -5,6 +5,7 @@ from typing import Any
 import ckan.plugins as p
 from ckan import model
 from ckan.common import request
+from ckan.lib.dictization import model_dictize
 
 
 def group_tree(organizations: list[dict[str, Any]] | None = None, type_: str = "organization") -> list[dict[str, Any]]:
@@ -58,42 +59,25 @@ def group_tree_section(
     )
 
 
-def _get_action_name(group_id: str) -> str:
-    model_obj = model.Group.get(group_id)
-    return "organization_show" if model_obj.is_organization else "group_show"
-
-
 def group_tree_parents(id_: str) -> list[dict[str, Any]]:
-    action_name = _get_action_name(id_)
-    data_dict = {
-        "id": id_,
-        "include_dataset_count": False,
-        "include_users": False,
-        "include_followers": False,
-        "include_tags": False,
-    }
-    tree_node = p.toolkit.get_action(action_name)({}, data_dict)
-    if tree_node["groups"]:
-        parent_id = tree_node["groups"][0]["name"]
-        parent_node = p.toolkit.get_action(action_name)({}, {"id": parent_id})
-        return group_tree_parents(parent_id) + [parent_node]
-    return []
+    """Returns the parents of a group, from the top level to the direct one."""
+    group = model.Group.get(id_)
+    if group is None:
+        return []
+
+    context = {"model": model, "session": model.Session}
+    return [
+        model_dictize.group_dictize(parent, context, packages_field=None, include_groups=False, include_users=False)
+        for parent in group.get_parent_group_hierarchy(type=group.type)
+    ]
 
 
 def group_tree_get_longname(id_: str, default: str = "", type_: str = "organization") -> str:
-    action_name = _get_action_name(id_)
-    data_dict = {
-        "id": id_,
-        "include_dataset_count": False,
-        "include_users": False,
-        "include_followers": False,
-        "include_tags": False,
-    }
-    tree_node = p.toolkit.get_action(action_name)({}, data_dict)
-    longname = tree_node.get("longname", default)
-    if not longname:
+    group = model.Group.get(id_)
+    if group is None:
         return default
-    return longname
+    extras = getattr(group, "extras", None) or {}
+    return extras.get("longname") or default
 
 
 def group_tree_highlight(

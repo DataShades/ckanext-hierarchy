@@ -1,5 +1,16 @@
 # CKAN Hierarchy extension Changelog
 
+## 1.4.0
+
+Bug fixes:
+ - `group_tree_get_longname` and `group_tree_parents` no longer call
+   `organization_show`/`group_show`, which ran a facet query over the whole
+   search index for every group. `group_tree_get_longname` now also finds a
+   `longname` stored as a plain extra. Both return the default for an unknown
+   group instead of raising.
+ - `group_tree_parents` gets all parents with one query. The parent dicts no
+   longer include `package_count`, `users`, `groups` or `num_followers`.
+
 ## 1.3.0
 
 New features:
@@ -11,11 +22,6 @@ New features:
  - Add a ruff config and type annotations
 
 Bug fixes:
- - `group_tree_get_longname` and `group_tree_parents` no longer call
-   `organization_show`/`group_show`, which ran a facet query over the whole
-   search index for every group. `group_tree_get_longname` now also finds a
-   `longname` stored as a plain extra. Both return the default for an unknown
-   group instead of raising.
  - Pass the storage type to `h.uploads_enabled` on CKAN 2.12
  - Remove code for CKAN 2.9 and earlier
 
