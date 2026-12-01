@@ -47,3 +47,17 @@ ul.hierarchy-tree-top li .media-edit {
 ul.hierarchy-tree-top li div.node-item:hover > .media-edit {
      opacity: 1;
 }
+
+/* Lazy tree (hierarchy/snippets/lazy_tree.html) */
+
+ul.hierarchy-lazy > li:has(> details) {
+     list-style-type: none;
+}
+
+ul.hierarchy-lazy summary {
+     cursor: pointer;
+}
+
+ul.hierarchy-lazy details.htmx-request > summary {
+     opacity: 0.6;
+}

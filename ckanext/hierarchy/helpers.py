@@ -125,3 +125,58 @@ def get_allowable_parent_groups(group_id: str | None) -> list[model.Group]:
 
 def is_include_children_selected() -> bool:
     return bool(request.args.get("include_children"))
+
+
+def group_tree_level(type_: str = "organization", parent_id: str | None = None) -> list[dict[str, Any]]:
+    """Returns one level of the group tree, sorted by title.
+
+    Top-level groups when `parent_id` is not set, otherwise the direct children
+    of that group. Each node says whether it has children of its own, so a tree
+    can load the next level only when it's opened. Two queries, whatever the
+    size of the level.
+    """
+    if parent_id is None:
+        groups = model.Group.get_top_level_groups(type=type_)
+    else:
+        groups = (
+            model.Session.query(model.Group)
+            .join(model.Member, model.Member.group_id == model.Group.id)
+            .filter(
+                model.Member.table_id == parent_id,
+                model.Member.table_name == "group",
+                model.Member.state == "active",
+                model.Group.state == "active",
+                model.Group.type == type_,
+            )
+            .order_by(model.Group.title)
+            .all()
+        )
+
+    ids = [group.id for group in groups]
+    with_children = set()
+    if ids:
+        with_children = {
+            parent
+            for (parent,) in model.Session.query(model.Member.table_id)
+            .join(model.Group, model.Group.id == model.Member.group_id)
+            .filter(
+                model.Member.table_id.in_(ids),
+                model.Member.table_name == "group",
+                model.Member.state == "active",
+                model.Group.state == "active",
+                model.Group.type == type_,
+            )
+            .distinct()
+        }
+
+    return [
+        {
+            "id": group.id,
+            "name": group.name,
+            "title": group.title or group.name,
+            # `extras` is a mapped column, but Group doesn't declare it as an attribute
+            "longname": (getattr(group, "extras", None) or {}).get("longname", ""),
+            "has_children": group.id in with_children,
+        }
+        for group in groups
+    ]

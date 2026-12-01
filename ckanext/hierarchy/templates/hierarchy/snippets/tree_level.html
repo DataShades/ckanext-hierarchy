@@ -1,0 +1,24 @@
+{#
+One level of the lazy group tree: see hierarchy/snippets/lazy_tree.html.
+Also rendered on its own by the `hierarchy.children` view.
+
+nodes         - list of nodes from h.group_tree_level
+group_type    - type of the groups in the tree
+use_longnames - show "longname (title)" for groups that have a longname
+#}
+
+{% for node in nodes %}
+  {% set display_text = node.longname ~ ' (' ~ node.title ~ ')' if use_longnames and node.longname else node.title %}
+  {% set read_url = h.url_for(group_type ~ '.read', id=node.name) %}
+  <li id="node_{{ node.name }}">
+    {% if node.has_children %}
+      {% set children_url = h.url_for('hierarchy.children', id=node.id, longnames=1) if use_longnames else h.url_for('hierarchy.children', id=node.id) %}
+      <details hx-get="{{ children_url }}" hx-trigger="toggle once" hx-target="find ul" hx-swap="innerHTML">
+        <summary><a href="{{ read_url }}">{{ display_text }}</a></summary>
+        <ul class="hierarchy-tree"></ul>
+      </details>
+    {% else %}
+      <a href="{{ read_url }}">{{ display_text }}</a>
+    {% endif %}
+  </li>
+{% endfor %}

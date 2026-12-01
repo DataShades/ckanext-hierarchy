@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from flask import Blueprint
+
 import ckan.plugins as p
 from ckan import model
 from ckan.common import CKANConfig
@@ -10,7 +12,7 @@ from ckan.lib.plugins import DefaultGroupForm, DefaultOrganizationForm
 from ckan.lib.webassets_tools import add_public_path
 from ckan.types import Context, DataDict
 
-from ckanext.hierarchy import helpers
+from ckanext.hierarchy import helpers, views
 from ckanext.hierarchy.logic import action
 
 tk = p.toolkit
@@ -22,6 +24,7 @@ class HierarchyDisplay(p.SingletonPlugin):
     p.implements(p.IActions, inherit=True)
     p.implements(p.ITemplateHelpers, inherit=True)
     p.implements(p.IPackageController, inherit=True)
+    p.implements(p.IBlueprint)
 
     # IConfigurer
 
@@ -51,7 +54,13 @@ class HierarchyDisplay(p.SingletonPlugin):
             "group_tree_highlight": helpers.group_tree_highlight,
             "get_allowable_parent_groups": helpers.get_allowable_parent_groups,
             "is_include_children_selected": helpers.is_include_children_selected,
+            "group_tree_level": helpers.group_tree_level,
         }
+
+    # IBlueprint
+
+    def get_blueprint(self) -> list[Blueprint]:
+        return [views.hierarchy]
 
     # IPackageController
 

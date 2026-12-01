@@ -1,0 +1,23 @@
+{#
+Displays the whole group tree, loading each branch only when it's opened.
+
+Only the top-level groups are rendered with the page. Opening a group fetches
+its children with HTMX (part of CKAN core since 2.11). Every group is still a
+plain link, so the tree can be navigated without JavaScript.
+
+group_type    - 'organization' (default), 'group' or another group type
+use_longnames - show "longname (title)" for groups that have a longname
+
+Example:
+
+{% snippet 'hierarchy/snippets/lazy_tree.html', group_type='organization', use_longnames=True %}
+
+#}
+
+{% include 'hierarchy/snippets/hierarchy_asset.html' %}
+
+{% set group_type = group_type or 'organization' %}
+
+<ul class="hierarchy-tree-top hierarchy-lazy">
+  {% snippet 'hierarchy/snippets/tree_level.html', nodes=h.group_tree_level(group_type), group_type=group_type, use_longnames=use_longnames %}
+</ul>
